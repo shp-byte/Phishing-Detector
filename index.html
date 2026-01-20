@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>גלאי פישינג - CyberGuard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts: Space Mono for Cyber vibe -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Rubik:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Rubik', sans-serif;
+            background-color: #020617; /* Slate 950 */
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        
+        .cyber-font {
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* Neon Glow Effects */
+        .glow-green {
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+        }
+        .glow-red {
+            box-shadow: 0 0 15px rgba(248, 113, 113, 0.6);
+        }
+        .input-cyber {
+            background-color: #0f172a; /* Slate 900 */
+            border: 1px solid #1e293b;
+            color: #38bdf8; /* Sky 400 */
+            transition: all 0.3s ease;
+        }
+        .input-cyber:focus {
+            outline: none;
+            border-color: #4ade80; /* Green 400 */
+            box-shadow: 0 0 8px rgba(74, 222, 128, 0.3);
+        }
+
+        /* Scan Line Animation */
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: #4ade80;
+            position: absolute;
+            z-index: 10;
+            animation: scan 2s infinite linear;
+            display: none;
+            box-shadow: 0 0 10px #4ade80;
+        }
+        
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* Modal Transitions */
+        .modal {
+            transition: opacity 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 relative">
+
+    <!-- Background Grid Effect -->
+    <div class="absolute inset-0 z-0 opacity-10 pointer-events-none" 
+         style="background-image: linear-gradient(#1e293b 1px, transparent 1px), linear-gradient(90deg, #1e293b 1px, transparent 1px); background-size: 30px 30px;">
+    </div>
+
+    <!-- Main Container -->
+    <div class="relative z-10 w-full max-w-2xl bg-slate-900/90 border border-slate-700 rounded-lg shadow-2xl backdrop-blur-sm p-8">
+        
+        <!-- Header -->
+        <div class="text-center mb-8 border-b border-slate-700 pb-4">
+            <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500 cyber-font uppercase tracking-wider">
+                <i class="fas fa-shield-alt mr-2"></i> גלאי פישינג
+            </h1>
+            <p class="text-slate-400 mt-2 text-sm">מערכת ניתוח איומי סייבר מתקדמת</p>
+        </div>
+
+        <!-- Inputs Form -->
+        <div class="space-y-6">
+            
+            <!-- Sender -->
+            <div>
+                <label class="block text-green-400 text-sm font-bold mb-2 cyber-font">
+                    <i class="fas fa-user-secret"></i> כתובת השולח (Email)
+                </label>
+                <input type="email" id="senderEmail" placeholder="example@gmail.com" 
+                       class="w-full p-3 rounded input-cyber text-left" dir="ltr">
+            </div>
+
+            <!-- Link -->
+            <div>
+                <label class="block text-green-400 text-sm font-bold mb-2 cyber-font">
+                    <i class="fas fa-link"></i> קישור חשוד (URL)
+                </label>
+                <input type="text" id="susLink" placeholder="http://bit.ly/..." 
+                       class="w-full p-3 rounded input-cyber text-left" dir="ltr">
+            </div>
+
+            <!-- Message Body -->
+            <div>
+                <label class="block text-green-400 text-sm font-bold mb-2 cyber-font">
+                    <i class="fas fa-envelope-open-text"></i> תוכן ההודעה
+                </label>
+                <textarea id="messageBody" rows="5" placeholder="הדבק את תוכן המייל או ההודעה כאן..." 
+                          class="w-full p-3 rounded input-cyber resize-none"></textarea>
+            </div>
+
+            <!-- Action Button -->
+            <button onclick="startScan()" 
+                    class="w-full bg-gradient-to-r from-blue-700 to-blue-900 hover:from-blue-600 hover:to-blue-800 text-white font-bold py-4 rounded border border-blue-500 shadow-lg transform transition hover:scale-[1.01] active:scale-95 flex items-center justify-center gap-3">
+                <span class="text-xl">סרוק הודעה</span>
+                <i class="fas fa-radar text-green-400 animate-pulse"></i>
+            </button>
+        </div>
+
+        <!-- Scanner Line Visual -->
+        <div id="scannerLine" class="scan-line absolute left-0 top-0 pointer-events-none rounded-lg"></div>
+    </div>
+
+    <!-- Result Modal (Hidden by default) -->
+    <div id="resultModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 hidden opacity-0 modal">
+        <div id="resultCard" class="bg-slate-900 border-2 w-full max-w-lg p-8 rounded-lg shadow-[0_0_50px_rgba(0,0,0,0.8)] relative transform transition-all scale-95">
+            
+            <button onclick="closeModal()" class="absolute top-4 left-4 text-slate-400 hover:text-white">
+                <i class="fas fa-times text-2xl"></i>
+            </button>
+
+            <!-- Score Display -->
+            <div class="text-center mb-6">
+                <div id="scoreCircle" class="w-32 h-32 rounded-full border-4 mx-auto flex items-center justify-center mb-4 bg-slate-800">
+                    <span id="scoreValue" class="text-4xl font-bold cyber-font">0%</span>
+                </div>
+                <h2 id="resultTitle" class="text-3xl font-bold uppercase tracking-widest"></h2>
+            </div>
+
+            <!-- Analysis Details -->
+            <div class="bg-slate-950 p-4 rounded border border-slate-800 max-h-60 overflow-y-auto custom-scrollbar">
+                <h3 class="text-slate-300 border-b border-slate-700 pb-2 mb-2 text-sm font-bold">דו"ח זיהוי פלילי:</h3>
+                <ul id="findingsList" class="space-y-2 text-sm text-left" dir="rtl">
+                    <!-- Findings will be injected here -->
+                </ul>
+            </div>
+
+            <!-- Recommendation -->
+            <div id="actionRecommendation" class="mt-6 text-center font-bold p-3 rounded">
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- Configuration & Rules ---
+
+        const PUBLIC_DOMAINS = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'walla.co.il', 'netvision.net.il'];
+        const OFFICIAL_KEYWORDS = ['bank', 'בנק', 'paypal', 'apple', 'microsoft', 'bit', 'isracard', 'leumi', 'poalim', 'discount', 'mizrahi', 'security', 'support', 'אבטחה', 'תמיכה', 'שרות לקוחות'];
+        
+        const SUSPICIOUS_TLDS = ['.xyz', '.top', '.cc', '.work', '.loan', '.click', '.gq', '.tk', '.ml', '.ga', '.cf', '.cn', '.ru'];
+        const URL_SHORTENERS = ['bit.ly', 'tinyurl.com', 'goo.gl', 'is.gd', 't.co', 'ow.ly', 'tr.im'];
+
+        const FILE_EXTENSIONS = {
+            dangerous: ['.exe', '.com', '.scr', '.bat', '.cmd', '.vbs', '.js', '.wsf'],
+            macro: ['.docm', '.xlsm', '.pptm']
+        };
+
+        const KEYWORDS = {
+            urgency: ['דחוף', 'מיידי', '24 שעות', 'עכשיו', 'מייד', 'תוך שעה', 'לחץ כאן', 'urgent', 'immediately', 'now', '24 hours'],
+            threat: ['חסימה', 'התראה', 'משטרה', 'בית משפט', 'חוב', 'הוצאה לפועל', 'פרצת אבטחה', 'החשבון יינעל', 'פעולה נדרשת', 'last warning', 'blocked', 'suspended', 'police'],
+            temptation: ['זכית', 'החזר כספי', 'מתנה', 'קופון', 'חינם', 'ירושה', 'לוטו', 'בלעדי', 'won', 'refund', 'gift', 'prize', 'free']
+        };
+
+        // --- Logic ---
+
+        function startScan() {
+            // UI Effects
+            const scanner = document.getElementById('scannerLine');
+            scanner.style.display = 'block';
+            
+            const btn = document.querySelector('button');
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> מנתח נתונים...';
+            
+            // Wait 1.5s for "Scanning" effect
+            setTimeout(() => {
+                scanner.style.display = 'none';
+                btn.innerHTML = '<span class="text-xl">סרוק הודעה</span><i class="fas fa-radar text-green-400"></i>';
+                analyzeData();
+            }, 1500);
+        }
+
+        function analyzeData() {
+            const sender = document.getElementById('senderEmail').value.toLowerCase().trim();
+            const link = document.getElementById('susLink').value.toLowerCase().trim();
+            const body = document.getElementById('messageBody').value.toLowerCase();
+            
+            let score = 0;
+            let findings = [];
+
+            // 1. Sender Logic
+            if (sender) {
+                const domain = sender.split('@')[1];
+                let isPublicDomain = PUBLIC_DOMAINS.includes(domain);
+                
+                // Check if sender pretends to be official but uses public email
+                let mentionsOfficial = OFFICIAL_KEYWORDS.some(keyword => sender.includes(keyword) || body.includes(keyword));
+                
+                if (isPublicDomain && mentionsOfficial) {
+                    score += 40;
+                    findings.push({icon: 'fa-user-secret', color: 'text-red-400', text: 'אי-הלימה: נשלח מדומיין ציבורי (@' + domain + ') אך תוכן ההודעה מתיימר להיות מוסד רשמי.'});
+                }
+
+                // Check for generic Typosquatting (simplified: numbers in domain part)
+                if (domain && /\d/.test(domain) && !isPublicDomain) {
+                     score += 20;
+                     findings.push({icon: 'fa-font', color: 'text-orange-400', text: 'דומיין חשוד: כתובת השולח מכילה מספרים שעשויים להעיד על התחזות (Typosquatting).'});
+                }
+            }
+
+            // 2. URL Logic
+            if (link) {
+                // Shorteners
+                if (URL_SHORTENERS.some(short => link.includes(short))) {
+                    score += 30;
+                    findings.push({icon: 'fa-link', color: 'text-red-400', text: 'קישור מוסתר: שימוש בשירות קיצור כתובות, טקטיקה נפוצה להסתרת יעדים זדוניים.'});
+                }
+                
+                // Naked IP
+                const ipRegex = /^(http|https):\/\/(\d{1,3}\.){3}\d{1,3}/;
+                if (ipRegex.test(link)) {
+                    score += 50;
+                    findings.push({icon: 'fa-server', color: 'text-red-500', text: 'כתובת IP חשופה: הקישור מפנה למספר במקום לשם דומיין. סכנה גבוהה!'});
+                }
+
+                // Suspicious TLDs
+                if (SUSPICIOUS_TLDS.some(tld => link.endsWith(tld) || link.includes(tld + '/'))) {
+                    score += 25;
+                    findings.push({icon: 'fa-globe-americas', color: 'text-orange-400', text: 'סיומת דומיין חריגה: הקישור משתמש בסיומת זולה/לא מוכרת שנפוצה בהונאות.'});
+                }
+            }
+
+            // 3. Content Logic
+            // Urgency
+            if (KEYWORDS.urgency.some(word => body.includes(word))) {
+                score += 15;
+                findings.push({icon: 'fa-hourglass-half', color: 'text-yellow-400', text: 'לחץ פסיכולוגי: זוהה שימוש בשפה המייצרת דחיפות ("מיידי", "עכשיו").'});
+            }
+            // Threat
+            if (KEYWORDS.threat.some(word => body.includes(word))) {
+                score += 20;
+                findings.push({icon: 'fa-exclamation-triangle', color: 'text-red-400', text: 'איומים והפחדה: זוהה ניסיון לגרום לפעולה מתוך פחד מחסימה או הליכים משפטיים.'});
+            }
+            // Temptation
+            if (KEYWORDS.temptation.some(word => body.includes(word))) {
+                score += 20;
+                findings.push({icon: 'fa-gift', color: 'text-purple-400', text: 'פיתוי חשוד: הבטחה למתנות או כסף ("טוב מכדי להיות אמיתי").'});
+            }
+
+            // 4. File Logic
+            const combinedText = link + " " + body;
+            if (FILE_EXTENSIONS.dangerous.some(ext => combinedText.includes(ext))) {
+                score += 60; // Critical
+                findings.push({icon: 'fa-file-code', color: 'text-red-600', text: 'קובץ הרצה מסוכן: זוהתה הפניה לקובץ תוכנה (EXE/Script). סכנת וירוס וודאית!'});
+            }
+            if (FILE_EXTENSIONS.macro.some(ext => combinedText.includes(ext))) {
+                score += 30;
+                findings.push({icon: 'fa-file-word', color: 'text-orange-500', text: 'קובץ מאקרו: זוהתה הפניה לקובץ Office עם יכולת הרצת קוד נסתר.'});
+            }
+
+            // No findings?
+            if (findings.length === 0 && (sender || link || body)) {
+                findings.push({icon: 'fa-check-circle', color: 'text-green-400', text: 'לא נמצאו אינדיקטורים חשודים ידועים בבדיקה זו.'});
+            } else if (!sender && !link && !body) {
+                findings.push({icon: 'fa-question', color: 'text-slate-400', text: 'לא הוזן מידע לסריקה.'});
+            }
+
+            // Cap score
+            score = Math.min(score, 100);
+            showResults(score, findings);
+        }
+
+        function showResults(score, findings) {
+            const modal = document.getElementById('resultModal');
+            const card = document.getElementById('resultCard');
+            const scoreVal = document.getElementById('scoreValue');
+            const scoreCircle = document.getElementById('scoreCircle');
+            const title = document.getElementById('resultTitle');
+            const list = document.getElementById('findingsList');
+            const rec = document.getElementById('actionRecommendation');
+
+            // Set content
+            scoreVal.innerText = score + '%';
+            list.innerHTML = '';
+            
+            findings.forEach(item => {
+                list.innerHTML += `
+                    <li class="flex items-start gap-3 bg-slate-900/50 p-2 rounded">
+                        <i class="fas ${item.icon} ${item.color} mt-1"></i>
+                        <span class="text-slate-300">${item.text}</span>
+                    </li>
+                `;
+            });
+
+            // Color Logic
+            card.classList.remove('border-green-500', 'border-red-500', 'border-yellow-500', 'glow-green', 'glow-red');
+            scoreCircle.classList.remove('border-green-500', 'border-red-500', 'border-yellow-500', 'text-green-400', 'text-red-500', 'text-yellow-400');
+            rec.className = "mt-6 text-center font-bold p-3 rounded ";
+
+            if (score > 40) {
+                // High Danger
+                card.classList.add('border-red-500', 'glow-red');
+                scoreCircle.classList.add('border-red-500', 'text-red-500');
+                title.innerText = "סכנת פישינג!";
+                title.className = "text-3xl font-bold uppercase tracking-widest text-red-500";
+                rec.classList.add('bg-red-900/50', 'text-red-200');
+                rec.innerText = "המלצה: אל תלחץ על שום קישור ואל תענה להודעה זו. מחק אותה מיד.";
+            } else if (score > 10) {
+                // Caution
+                card.classList.add('border-yellow-500');
+                scoreCircle.classList.add('border-yellow-500', 'text-yellow-400');
+                title.innerText = "חשד בינוני";
+                title.className = "text-3xl font-bold uppercase tracking-widest text-yellow-400";
+                rec.classList.add('bg-yellow-900/50', 'text-yellow-200');
+                rec.innerText = "המלצה: בדוק היטב את פרטי השולח לפני ביצוע פעולה כלשהי.";
+            } else {
+                // Safe
+                card.classList.add('border-green-500', 'glow-green');
+                scoreCircle.classList.add('border-green-500', 'text-green-400');
+                title.innerText = "נראה תקין";
+                title.className = "text-3xl font-bold uppercase tracking-widest text-green-400";
+                rec.classList.add('bg-green-900/50', 'text-green-200');
+                rec.innerText = "המלצה: ההודעה נראית נקייה, אך תמיד הישאר עירני.";
+            }
+
+            // Show Modal
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                card.classList.remove('scale-95');
+                card.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('resultModal');
+            const card = document.getElementById('resultCard');
+            
+            modal.classList.add('opacity-0');
+            card.classList.add('scale-95');
+            card.classList.remove('scale-100');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
